@@ -1,0 +1,1 @@
+This is a test document. It contains some basic information about history and science to test the AI summarization features. The Battle of Hastings occurred in 1066. Photosynthesis is the process by which plants convert sunlight into energy. This text needs to be long enough to pass the 50 character limit check in the controller.
