@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 //const BASE_URL = 'http://127.0.0.1:5001/api';
-const BASE_URL = 'http://127.0.0.1:5001/api';
+const BASE_URL = 'https://quizmind-ai-backend.onrender.com/api';
 
 // Centralized Axios Instance
 const api = axios.create({
