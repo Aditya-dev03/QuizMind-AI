@@ -2,8 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { getDashboardData } from '../../api';
 import type { DashboardData } from '../../api';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { Target, Trophy, Clock, Brain, Flame, ArrowUpRight, Loader2, Sparkles, BookOpen } from 'lucide-react';
+import { Target, Trophy, Clock, Brain, Flame, ArrowUpRight, Sparkles, BookOpen } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { motion } from 'framer-motion';
+import { 
+  useCountUp, 
+  staggerContainerVariants, 
+  staggerChildVariants, 
+  buttonScaleVariants 
+} from '../../utils/animations';
 
 interface UserDashboardProps {
   onNavigateToGenerate: () => void;
@@ -21,7 +28,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ onNavigateToGenerate, onN
       try {
         const dashboardData = await getDashboardData();
         setData(dashboardData);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error(err);
         setError('Failed to fetch dashboard analytics.');
       } finally {
@@ -31,16 +38,28 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ onNavigateToGenerate, onN
     loadDashboard();
   }, []);
 
-  if (loading) {
-    return (
-      <div className="w-full h-[60vh] flex flex-col items-center justify-center gap-4">
-        <Loader2 className="animate-spin text-purple-500" size={40} />
-        <p className="text-zinc-500 dark:text-zinc-400 font-medium">Loading your analytics...</p>
-      </div>
-    );
-  }
+  const { 
+    stats = { totalAttempted: 0, averageAccuracy: 0, currentStreak: 0, totalTimeSpent: 0, strongestSubject: 'N/A', weakestSubject: 'N/A' }, 
+    recentQuizzes = [], 
+    strongTopics = [], 
+    weakTopics = [], 
+    performanceTrend = [] 
+  } = data || {};
 
-  if (error || !data) {
+  const quizzesTakenCount = useCountUp(stats.totalAttempted, 800, !loading);
+  const averageAccuracyCount = useCountUp(stats.averageAccuracy, 800, !loading);
+  const currentStreakCount = useCountUp(stats.currentStreak, 800, !loading);
+  const totalTimeSpentCount = useCountUp(stats.totalTimeSpent, 800, !loading);
+
+  const formatDuration = (totalSeconds: number) => {
+    const s = totalSeconds || 0;
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m`;
+  };
+
+  if (error) {
     return (
       <div className="w-full max-w-4xl mx-auto px-4 py-16 text-center">
         <p className="text-red-500 font-medium mb-4">{error || 'Something went wrong.'}</p>
@@ -54,24 +73,6 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ onNavigateToGenerate, onN
     );
   }
 
-  const { 
-    stats = { totalAttempted: 0, averageAccuracy: 0, currentStreak: 0, totalTimeSpent: 0, strongestSubject: 'N/A', weakestSubject: 'N/A' }, 
-    recentQuizzes = [], 
-    strongTopics = [], 
-    weakTopics = [], 
-    performanceTrend = [] 
-  } = data || {};
-
-  console.log('UserDashboard: Rendering with stats:', stats);
-
-  const formatDuration = (totalSeconds: number) => {
-    const s = totalSeconds || 0;
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    if (h > 0) return `${h}h ${m}m`;
-    return `${m}m`;
-  };
-
   return (
     <div className="w-full max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12">
       {/* Header */}
@@ -83,62 +84,98 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ onNavigateToGenerate, onN
           <p className="text-zinc-500 dark:text-zinc-400 mt-1">Here's your academic progress and quiz stats dashboard.</p>
         </div>
 
-        <button
+        <motion.button
           onClick={onNavigateToGenerate}
-          className="flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold rounded-full transition-all shadow-lg hover:shadow-purple-500/25 active:scale-95 text-sm self-start md:self-auto"
+          variants={buttonScaleVariants as any}
+          whileHover="hover"
+          whileTap="tap"
+          className="flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold rounded-full transition-all shadow-lg hover:shadow-purple-500/25 text-sm w-full md:w-auto cursor-pointer"
         >
           Generate New Quiz <ArrowUpRight size={16} />
-        </button>
+        </motion.button>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <motion.div 
+        variants={staggerContainerVariants}
+        initial="initial"
+        animate="animate"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
+      >
         {/* Total Attempted */}
-        <div className="bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 shadow-xl flex items-start gap-4">
+        <motion.div 
+          variants={staggerChildVariants as any}
+          className="bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 shadow-xl flex items-start gap-4"
+        >
           <div className="p-3 bg-purple-500/10 dark:bg-purple-500/5 text-purple-600 dark:text-purple-400 rounded-2xl">
             <Trophy size={24} />
           </div>
-          <div>
+          <div className="flex-1">
             <span className="text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Quizzes Taken</span>
-            <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">{stats.totalAttempted}</h3>
+            {loading ? (
+              <div className="h-8 w-16 bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-lg mt-1" />
+            ) : (
+              <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">{quizzesTakenCount}</h3>
+            )}
           </div>
-        </div>
+        </motion.div>
 
         {/* Avg Accuracy */}
-        <div className="bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 shadow-xl flex items-start gap-4">
+        <motion.div 
+          variants={staggerChildVariants as any}
+          className="bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 shadow-xl flex items-start gap-4"
+        >
           <div className="p-3 bg-green-500/10 dark:bg-green-500/5 text-green-600 dark:text-green-400 rounded-2xl">
             <Target size={24} />
           </div>
-          <div>
+          <div className="flex-1">
             <span className="text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Avg Accuracy</span>
-            <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">{stats.averageAccuracy}%</h3>
+            {loading ? (
+              <div className="h-8 w-16 bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-lg mt-1" />
+            ) : (
+              <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">{averageAccuracyCount}%</h3>
+            )}
           </div>
-        </div>
+        </motion.div>
 
         {/* Current Streak */}
-        <div className="bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 shadow-xl flex items-start gap-4">
+        <motion.div 
+          variants={staggerChildVariants as any}
+          className="bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 shadow-xl flex items-start gap-4"
+        >
           <div className="p-3 bg-orange-500/10 dark:bg-orange-500/5 text-orange-600 dark:text-orange-400 rounded-2xl">
-            <Flame size={24} className={stats.currentStreak > 0 ? "animate-bounce" : ""} />
+            <Flame size={24} className={!loading && stats.currentStreak > 0 ? "animate-bounce" : ""} />
           </div>
-          <div>
+          <div className="flex-1">
             <span className="text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Current Streak</span>
-            <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">
-              {stats.currentStreak} {stats.currentStreak === 1 ? 'day' : 'days'}
-            </h3>
+            {loading ? (
+              <div className="h-8 w-24 bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-lg mt-1" />
+            ) : (
+              <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">
+                {currentStreakCount} {currentStreakCount === 1 ? 'day' : 'days'}
+              </h3>
+            )}
           </div>
-        </div>
+        </motion.div>
 
         {/* Time Spent */}
-        <div className="bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 shadow-xl flex items-start gap-4">
+        <motion.div 
+          variants={staggerChildVariants as any}
+          className="bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 shadow-xl flex items-start gap-4"
+        >
           <div className="p-3 bg-blue-500/10 dark:bg-blue-500/5 text-blue-600 dark:text-blue-400 rounded-2xl">
             <Clock size={24} />
           </div>
-          <div>
+          <div className="flex-1">
             <span className="text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">Study Time</span>
-            <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">{formatDuration(stats.totalTimeSpent)}</h3>
+            {loading ? (
+              <div className="h-8 w-20 bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-lg mt-1" />
+            ) : (
+              <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">{formatDuration(totalTimeSpentCount)}</h3>
+            )}
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
@@ -146,7 +183,9 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ onNavigateToGenerate, onN
         <div className="lg:col-span-2 bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 md:p-8 shadow-xl">
           <h3 className="text-xl font-bold text-zinc-900 dark:text-white mb-6">Performance over time</h3>
           
-          {performanceTrend.length === 0 ? (
+          {loading ? (
+            <div className="w-full h-64 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded-2xl" />
+          ) : performanceTrend.length === 0 ? (
             <div className="h-64 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-500">
               <BookOpen size={40} className="mb-2 opacity-50" />
               <p className="text-sm">Complete quizzes to visualize accuracy trend here.</p>
@@ -167,7 +206,7 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ onNavigateToGenerate, onN
                   <Tooltip
                     contentStyle={{ borderRadius: '12px', border: 'none', backgroundColor: '#111', color: '#fff', fontSize: '12px' }}
                   />
-                  <Area type="monotone" dataKey="accuracy" name="Accuracy %" stroke="#a855f7" strokeWidth={3} fillOpacity={1} fill="url(#colorAcc)" />
+                  <Area type="monotone" dataKey="accuracy" name="Accuracy %" stroke="#a855f7" strokeWidth={3} fillOpacity={1} fill="url(#colorAcc)" isAnimationActive={true} animationDuration={1000} animationEasing="ease-out" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -184,7 +223,12 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ onNavigateToGenerate, onN
             {/* Strong Topics */}
             <div className="mb-6">
               <h4 className="text-xs font-semibold text-green-600 dark:text-green-400 uppercase tracking-wider mb-3">Strongest Topics (🚀)</h4>
-              {strongTopics.length === 0 ? (
+              {loading ? (
+                <div className="flex gap-2">
+                  <div className="h-6 w-20 bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-full" />
+                  <div className="h-6 w-24 bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-full" />
+                </div>
+              ) : strongTopics.length === 0 ? (
                 <p className="text-xs text-zinc-500">No strong topics tracked yet.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
@@ -200,7 +244,12 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ onNavigateToGenerate, onN
             {/* Weak Topics */}
             <div>
               <h4 className="text-xs font-semibold text-red-600 dark:text-red-400 uppercase tracking-wider mb-3">Weakest Topics (⚠️)</h4>
-              {weakTopics.length === 0 ? (
+              {loading ? (
+                <div className="flex gap-2">
+                  <div className="h-6 w-24 bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-full" />
+                  <div className="h-6 w-16 bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-full" />
+                </div>
+              ) : weakTopics.length === 0 ? (
                 <p className="text-xs text-zinc-500">No weak topics tracked yet.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
@@ -217,7 +266,11 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ onNavigateToGenerate, onN
           <div className="pt-6 border-t border-zinc-100 dark:border-zinc-800 text-sm mt-6">
             <div className="flex justify-between items-center text-zinc-500">
               <span>Strongest Subject:</span>
-              <span className="font-bold text-zinc-800 dark:text-white">{stats.strongestSubject}</span>
+              {loading ? (
+                <div className="h-5 w-24 bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-md" />
+              ) : (
+                <span className="font-bold text-zinc-800 dark:text-white">{stats.strongestSubject}</span>
+              )}
             </div>
           </div>
         </div>
@@ -229,13 +282,19 @@ const UserDashboard: React.FC<UserDashboardProps> = ({ onNavigateToGenerate, onN
           <h3 className="text-xl font-bold text-zinc-900 dark:text-white">Recent Quiz Attempts</h3>
           <button
             onClick={onNavigateToHistory}
-            className="text-sm font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1"
+            className="text-sm font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 cursor-pointer"
           >
             View All History
           </button>
         </div>
 
-        {recentQuizzes.length === 0 ? (
+        {loading ? (
+          <div className="space-y-4">
+            <div className="h-10 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded-xl w-full" />
+            <div className="h-12 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded-xl w-full" />
+            <div className="h-12 bg-zinc-100 dark:bg-zinc-900/50 animate-pulse rounded-xl w-full" />
+          </div>
+        ) : recentQuizzes.length === 0 ? (
           <div className="py-12 text-center text-zinc-400 dark:text-zinc-500">
             <p>You haven't taken any quizzes yet.</p>
           </div>

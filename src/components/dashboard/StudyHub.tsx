@@ -11,7 +11,7 @@ import {
 } from '../../api';
 
 interface StudyHubProps {
-  onStartQuiz: (quizData: any) => void;
+  onStartQuiz: (quizData: Record<string, unknown>) => void;
 }
 
 type WorkspaceTab = 'summary' | 'flashcards' | 'insights' | 'quiz';
@@ -58,10 +58,21 @@ const StudyHub: React.FC<StudyHubProps> = ({ onStartQuiz }) => {
     type: 'mcq' // mcq, true-false, short
   });
 
-  // Load study material list on mount
-  useEffect(() => {
-    loadLibrary();
-  }, []);
+  const loadMaterialDetail = async (id: string) => {
+    setIsDetailLoading(true);
+    setApiError(null);
+    setCurrentFlashcardIndex(0);
+    setIsFlipped(false);
+    try {
+      const detail = await getStudyMaterialDetail(id);
+      setSelectedMaterial(detail);
+    } catch (err: unknown) {
+      console.error(err);
+      setApiError('Failed to load study material details.');
+    } finally {
+      setIsDetailLoading(false);
+    }
+  };
 
   const loadLibrary = async () => {
     setIsLibraryLoading(true);
@@ -72,7 +83,7 @@ const StudyHub: React.FC<StudyHubProps> = ({ onStartQuiz }) => {
       if (data.length > 0 && !selectedMaterial) {
         loadMaterialDetail(data[0]._id);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setApiError('Failed to fetch your study materials.');
     } finally {
@@ -80,21 +91,12 @@ const StudyHub: React.FC<StudyHubProps> = ({ onStartQuiz }) => {
     }
   };
 
-  const loadMaterialDetail = async (id: string) => {
-    setIsDetailLoading(true);
-    setApiError(null);
-    setCurrentFlashcardIndex(0);
-    setIsFlipped(false);
-    try {
-      const detail = await getStudyMaterialDetail(id);
-      setSelectedMaterial(detail);
-    } catch (err: any) {
-      console.error(err);
-      setApiError('Failed to load study material details.');
-    } finally {
-      setIsDetailLoading(false);
-    }
-  };
+  // Load study material list on mount
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadLibrary();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Multer File upload logic
   const handleFileUpload = async (file: File) => {
@@ -148,10 +150,11 @@ const StudyHub: React.FC<StudyHubProps> = ({ onStartQuiz }) => {
       const list = await getStudyMaterials();
       setLibrary(list);
       setManualSubject('');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Upload response failed:', err);
       console.error(err);
-      setApiError(err.response?.data?.message || 'Error processing study document.');
+      const errorObj = err as { response?: { data?: { message?: string } } };
+      setApiError(errorObj.response?.data?.message || 'Error processing study document.');
     } finally {
       clearInterval(progressInterval);
       clearInterval(stepInterval);
@@ -189,15 +192,19 @@ const StudyHub: React.FC<StudyHubProps> = ({ onStartQuiz }) => {
     setIsGeneratingQuiz(true);
     setApiError(null);
     try {
-      const res = await generateQuizFromMaterial(selectedMaterial._id, quizConfig);
+      const res = await generateQuizFromMaterial(selectedMaterial._id, quizConfig) as {
+        success: boolean;
+        data: Record<string, unknown>;
+      };
       if (res.success && res.data) {
         onStartQuiz(res.data);
       } else {
         throw new Error('Invalid quiz return structure');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setApiError(err.response?.data?.message || 'Failed to generate quiz from this material.');
+      const errorObj = err as { response?: { data?: { message?: string } } };
+      setApiError(errorObj.response?.data?.message || 'Failed to generate quiz from this material.');
     } finally {
       setIsGeneratingQuiz(false);
     }
@@ -443,7 +450,7 @@ const StudyHub: React.FC<StudyHubProps> = ({ onStartQuiz }) => {
               </div>
 
               {/* Workspace Navigation Tabs */}
-              <div className="flex border-b border-zinc-200 dark:border-zinc-800">
+              <div className="flex border-b border-zinc-200 dark:border-zinc-800 overflow-x-auto scrollbar-thin whitespace-nowrap">
                 {(['summary', 'flashcards', 'insights', 'quiz'] as WorkspaceTab[]).map((tab) => (
                   <button
                     key={tab}
@@ -696,7 +703,7 @@ const StudyHub: React.FC<StudyHubProps> = ({ onStartQuiz }) => {
                       {/* Number of Questions */}
                       <div>
                         <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Number of Questions</label>
-                        <div className="flex gap-3">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                           {[5, 10, 15, 20].map((num) => (
                             <button
                               key={num}
@@ -717,7 +724,7 @@ const StudyHub: React.FC<StudyHubProps> = ({ onStartQuiz }) => {
                       {/* Difficulty Level */}
                       <div>
                         <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Difficulty Level</label>
-                        <div className="flex gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           {['easy', 'moderate', 'hard'].map((level) => (
                             <button
                               key={level}
@@ -738,7 +745,7 @@ const StudyHub: React.FC<StudyHubProps> = ({ onStartQuiz }) => {
                       {/* Question Format */}
                       <div>
                         <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Question Format</label>
-                        <div className="flex gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           {[
                             { id: 'mcq', label: 'Multiple Choice' },
                             { id: 'true-false', label: 'True / False' },

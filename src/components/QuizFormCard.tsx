@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { generateQuiz } from '../api';
 
 interface QuizFormCardProps {
-  onStartQuiz?: (quizData: any) => void;
+  onStartQuiz?: (quizData: Record<string, unknown>) => void;
 }
 
 const PRESET_COUNTS = [5, 10, 20, 30, 40, 50];
@@ -88,23 +88,30 @@ const QuizFormCard: React.FC<QuizFormCardProps> = ({ onStartQuiz }) => {
         setError('Failed to generate quiz. Please try again.');
       }
 
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorObj = err as {
+        response?: {
+          status: number;
+          data?: { message?: string };
+        };
+        request?: unknown;
+      };
 
       console.error("FULL FRONTEND ERROR:");
       console.error(err);
 
-      if (err.response) {
-        console.error("RESPONSE STATUS:", err.response.status);
-        console.error("RESPONSE DATA:", err.response.data);
+      if (errorObj.response) {
+        console.error("RESPONSE STATUS:", errorObj.response.status);
+        console.error("RESPONSE DATA:", errorObj.response.data);
       }
 
-      if (err.request) {
+      if (errorObj.request) {
         console.error("NO RESPONSE RECEIVED:");
-        console.error(err.request);
+        console.error(errorObj.request);
       }
 
       setError(
-        err?.response?.data?.message ||
+        errorObj.response?.data?.message ||
         'Server connection failed. Check backend terminal.'
       );
 

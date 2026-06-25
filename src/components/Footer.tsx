@@ -17,7 +17,7 @@ const Footer = () => {
           <span className="font-bold text-xl text-zinc-900 dark:text-white">QuizMind AI</span>
         </div>
         
-        <div className="flex items-center gap-6 text-sm text-zinc-500 dark:text-zinc-400">
+        <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6 text-sm text-zinc-500 dark:text-zinc-400">
           <button onClick={() => setActiveModal('privacy')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">Privacy Policy</button>
           <button onClick={() => setActiveModal('terms')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">Terms of Service</button>
           <button onClick={() => setActiveModal('contact')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">Contact Support</button>

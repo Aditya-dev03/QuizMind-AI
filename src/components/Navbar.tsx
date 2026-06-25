@@ -5,9 +5,10 @@ import { useAuth } from '../contexts/AuthContext';
 
 interface NavbarProps {
   onNavigate: (view: 'home' | 'dashboard' | 'history' | 'login' | 'signup') => void;
+  onToggleMobileMenu?: () => void;
 }
 
-const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
+const Navbar: React.FC<NavbarProps> = ({ onNavigate, onToggleMobileMenu }) => {
   const { theme, toggleTheme } = useTheme();
   const { user, logout } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -16,7 +17,10 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
     <nav className="sticky top-0 z-30 w-full border-b border-zinc-200 dark:border-white/10 bg-white/80 dark:bg-[#0a0a0a]/80 backdrop-blur-xl transition-colors">
       <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2 text-zinc-900 dark:text-white md:hidden">
-          <button className="p-2 -ml-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <button 
+            onClick={onToggleMobileMenu}
+            className="p-2 -ml-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          >
             <Menu size={20} />
           </button>
         </div>

@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import { X } from 'lucide-react';
+
+import { modalOverlayVariants, modalContentVariants } from '../../utils/animations';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -41,19 +44,20 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* Backdrop */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            variants={modalOverlayVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             onClick={onClose}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
 
           {/* Modal Content */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
+            variants={modalContentVariants as unknown as Variants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             className="relative w-full max-w-2xl max-h-[85vh] overflow-hidden flex flex-col bg-white dark:bg-[#111] rounded-3xl shadow-2xl border border-zinc-200 dark:border-white/10"
           >
             {/* Header */}

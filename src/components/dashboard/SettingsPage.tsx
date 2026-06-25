@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { changePassword } from '../../api';
 import SettingsSection from '../ui/SettingsSection';
 import Modal from '../ui/Modal';
-import { 
-  User, Palette, Sliders, Sparkles, Database, Info, 
-  Moon, Sun, Monitor, Download, Trash2, CheckCircle2, 
+import {
+  User, Palette, Sliders, Sparkles, Database, Info,
+  Moon, Sun, Monitor, Download, Trash2, CheckCircle2,
   AlertTriangle, Lock, Loader2
 } from 'lucide-react';
 
@@ -14,14 +14,22 @@ const SettingsPage = () => {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
 
-  // Load preferences from localStorage or defaults
-  const [quizPrefs, setQuizPrefs] = useState({
-    questions: 5,
-    difficulty: 'moderate',
-    timer: 2
+  interface QuizPreference {
+    questions: number;
+    difficulty: string;
+    timer: number;
+  }
+
+  const [quizPrefs, setQuizPrefs] = useState<QuizPreference>(() => {
+    const savedQuiz = localStorage.getItem('quizPreferences');
+    return savedQuiz ? JSON.parse(savedQuiz) : {
+      questions: 5,
+      difficulty: 'moderate',
+      timer: 2
+    };
   });
-  
-  const [aiFeedback, setAiFeedback] = useState('standard');
+
+  const [aiFeedback, setAiFeedback] = useState(() => localStorage.getItem('aiFeedback') || 'standard');
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState('');
 
@@ -34,13 +42,7 @@ const SettingsPage = () => {
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-  useEffect(() => {
-    const savedQuiz = localStorage.getItem('quizPreferences');
-    if (savedQuiz) setQuizPrefs(JSON.parse(savedQuiz));
 
-    const savedAi = localStorage.getItem('aiFeedback');
-    if (savedAi) setAiFeedback(savedAi);
-  }, []);
 
   const handleSaveQuizPrefs = () => {
     setIsSaving(true);
@@ -87,8 +89,9 @@ const SettingsPage = () => {
       setCurrentPwd('');
       setNewPwd('');
       setTimeout(() => setPwdSuccess(false), 4000);
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || 'Failed to update password. Please try again.';
+    } catch (err: unknown) {
+      const errorObj = err as { response?: { data?: { message?: string } } };
+      const msg = errorObj.response?.data?.message || 'Failed to update password. Please try again.';
       setPwdError(msg);
     } finally {
       setPwdLoading(false);
@@ -107,8 +110,8 @@ const SettingsPage = () => {
       </div>
 
       {/* Account Section */}
-      <SettingsSection 
-        title="Account" 
+      <SettingsSection
+        title="Account"
         description="Your personal information and security."
         icon={<User size={24} />}
       >
@@ -127,18 +130,18 @@ const SettingsPage = () => {
             <Lock size={16} className="text-purple-500" /> Change Password
           </h4>
           <div className="space-y-4 max-w-md">
-            <input 
+            <input
               type="password"
               value={currentPwd}
               onChange={(e) => { setCurrentPwd(e.target.value); setPwdError(''); setPwdSuccess(false); }}
-              placeholder="Current Password" 
+              placeholder="Current Password"
               className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111] text-zinc-900 dark:text-white focus:outline-none focus:border-purple-500 transition-colors"
             />
-            <input 
+            <input
               type="password"
               value={newPwd}
               onChange={(e) => { setNewPwd(e.target.value); setPwdError(''); setPwdSuccess(false); }}
-              placeholder="New Password (min 8 characters)" 
+              placeholder="New Password (min 8 characters)"
               className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111] text-zinc-900 dark:text-white focus:outline-none focus:border-purple-500 transition-colors"
             />
 
@@ -158,7 +161,7 @@ const SettingsPage = () => {
               </div>
             )}
 
-            <button 
+            <button
               onClick={handleChangePassword}
               disabled={pwdLoading}
               className="flex items-center gap-2 px-6 py-2.5 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-bold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
@@ -170,27 +173,27 @@ const SettingsPage = () => {
       </SettingsSection>
 
       {/* Appearance Section */}
-      <SettingsSection 
-        title="Appearance" 
+      <SettingsSection
+        title="Appearance"
         description="Customize the interface theme."
         icon={<Palette size={24} />}
       >
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <button 
+          <button
             onClick={() => setTheme('light')}
             className={`flex flex-col items-center justify-center gap-3 p-4 rounded-2xl border-2 transition-all ${theme === 'light' ? 'border-purple-500 bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400' : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:border-purple-300'}`}
           >
             <Sun size={28} />
             <span className="font-bold">Light</span>
           </button>
-          <button 
+          <button
             onClick={() => setTheme('dark')}
             className={`flex flex-col items-center justify-center gap-3 p-4 rounded-2xl border-2 transition-all ${theme === 'dark' ? 'border-purple-500 bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400' : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:border-purple-300'}`}
           >
             <Moon size={28} />
             <span className="font-bold">Dark</span>
           </button>
-          <button 
+          <button
             onClick={() => setTheme('system')}
             className={`flex flex-col items-center justify-center gap-3 p-4 rounded-2xl border-2 transition-all ${theme === 'system' ? 'border-purple-500 bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400' : 'border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:border-purple-300'}`}
           >
@@ -201,17 +204,17 @@ const SettingsPage = () => {
       </SettingsSection>
 
       {/* Quiz Preferences */}
-      <SettingsSection 
-        title="Quiz Preferences" 
+      <SettingsSection
+        title="Quiz Preferences"
         description="Set your default settings for new quizzes."
         icon={<Sliders size={24} />}
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
           <div>
             <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Default Questions</label>
-            <select 
+            <select
               value={quizPrefs.questions}
-              onChange={(e) => setQuizPrefs(p => ({...p, questions: Number(e.target.value)}))}
+              onChange={(e) => setQuizPrefs(p => ({ ...p, questions: Number(e.target.value) }))}
               className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111] text-zinc-900 dark:text-white focus:outline-none focus:border-purple-500"
             >
               <option value={5}>5 Questions</option>
@@ -221,9 +224,9 @@ const SettingsPage = () => {
           </div>
           <div>
             <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Default Difficulty</label>
-            <select 
+            <select
               value={quizPrefs.difficulty}
-              onChange={(e) => setQuizPrefs(p => ({...p, difficulty: e.target.value}))}
+              onChange={(e) => setQuizPrefs(p => ({ ...p, difficulty: e.target.value }))}
               className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#111] text-zinc-900 dark:text-white focus:outline-none focus:border-purple-500"
             >
               <option value="easy">Easy</option>
@@ -232,9 +235,9 @@ const SettingsPage = () => {
             </select>
           </div>
         </div>
-        
+
         <div className="flex items-center gap-4">
-          <button 
+          <button
             onClick={handleSaveQuizPrefs}
             disabled={isSaving}
             className="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-colors disabled:opacity-50 flex items-center gap-2"
@@ -250,8 +253,8 @@ const SettingsPage = () => {
       </SettingsSection>
 
       {/* AI Preferences */}
-      <SettingsSection 
-        title="AI Feedback Style" 
+      <SettingsSection
+        title="AI Feedback Style"
         description="Choose how Gemini provides post-quiz explanations."
         icon={<Sparkles size={24} />}
       >
@@ -282,8 +285,8 @@ const SettingsPage = () => {
       </SettingsSection>
 
       {/* Data & Privacy */}
-      <SettingsSection 
-        title="Data & Privacy" 
+      <SettingsSection
+        title="Data & Privacy"
         description="Manage your account data and privacy."
         icon={<Database size={24} />}
       >
@@ -300,10 +303,10 @@ const SettingsPage = () => {
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-red-50 dark:bg-red-500/5 rounded-xl border border-red-200 dark:border-red-500/10">
             <div>
-              <h4 className="font-bold text-red-600 dark:text-red-400">Danger Zone</h4>
+              <h4 className="font-bold text-red-600 dark:text-red-400">Account deletion</h4>
               <p className="text-xs text-red-500 dark:text-red-300 mt-1">Permanently delete your account and all data.</p>
             </div>
-            <button 
+            <button
               onClick={() => setIsDeleteModalOpen(true)}
               className="mt-3 sm:mt-0 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors text-sm font-bold flex items-center justify-center gap-2"
             >
@@ -314,8 +317,8 @@ const SettingsPage = () => {
       </SettingsSection>
 
       {/* About */}
-      <SettingsSection 
-        title="About" 
+      <SettingsSection
+        title="About"
         icon={<Info size={24} />}
       >
         <div className="text-sm text-zinc-600 dark:text-zinc-400 space-y-4">
@@ -332,9 +335,9 @@ const SettingsPage = () => {
       </SettingsSection>
 
       {/* Delete Account Modal */}
-      <Modal 
-        isOpen={isDeleteModalOpen} 
-        onClose={() => setIsDeleteModalOpen(false)} 
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
         title="Delete Account"
       >
         <div className="space-y-4">
@@ -345,15 +348,15 @@ const SettingsPage = () => {
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             This action cannot be undone. This will permanently delete your account, wipe all your study materials, quiz history, and remove your data from our servers.
           </p>
-          
+
           <div className="pt-6 flex justify-end gap-3 border-t border-zinc-100 dark:border-white/5">
-            <button 
+            <button
               onClick={() => setIsDeleteModalOpen(false)}
               className="px-4 py-2 font-bold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/5 rounded-xl transition-colors"
             >
               Cancel
             </button>
-            <button 
+            <button
               onClick={() => {
                 alert('Account deletion is not fully implemented in this demo.');
                 setIsDeleteModalOpen(false);

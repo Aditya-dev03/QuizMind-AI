@@ -72,11 +72,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     fetchProfile();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   // Internal cleanup without navigation (navigation handled at component level)
-  const logoutCleanup = () => {
+  function logoutCleanup() {
     try {
       localStorage.removeItem('token');
     } catch (e) {
@@ -84,7 +83,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setToken(null);
     setUser(null);
-  };
+  }
 
   const signup = async (name: string, email: string, password: string) => {
     console.log('[AUTH] signup() called for:', email);
@@ -105,9 +104,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: true };
       }
       return { success: false, message: response.data.message || 'Signup failed' };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('[AUTH] Signup exception:', error);
-      return { success: false, message: error.response?.data?.message || 'Signup failed. Please try again.' };
+      const apiErr = error as { response?: { data?: { message?: string } } };
+      return { success: false, message: apiErr.response?.data?.message || 'Signup failed. Please try again.' };
     }
   };
 
@@ -130,9 +130,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: true };
       }
       return { success: false, message: response.data.message || 'Login failed' };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('[AUTH] Login exception:', error);
-      return { success: false, message: error.response?.data?.message || 'Invalid email or password.' };
+      const apiErr = error as { response?: { data?: { message?: string } } };
+      return { success: false, message: apiErr.response?.data?.message || 'Invalid email or password.' };
     }
   };
 
@@ -167,6 +168,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {

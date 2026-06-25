@@ -132,7 +132,7 @@ export interface QuizHistoryItem {
   strongTopics: string[];
   weakTopics: string[];
   aiFeedback: string;
-  questions: any[];
+  questions: Record<string, unknown>[];
   answers: Record<string, string>;
 }
 
@@ -193,7 +193,7 @@ export interface MaterialQuizPayload {
 export const uploadStudyMaterial = async (
   file: File,
   subject?: string,
-  onUploadProgress?: (progressEvent: any) => void
+  onUploadProgress?: (progressEvent: unknown) => void
 ): Promise<StudyMaterialDetail> => {
   const formData = new FormData();
   formData.append('file', file);
@@ -223,7 +223,7 @@ export const getStudyMaterialDetail = async (id: string): Promise<StudyMaterialD
 export const generateQuizFromMaterial = async (
   id: string,
   payload: MaterialQuizPayload
-): Promise<any> => {
+): Promise<unknown> => {
   const response = await api.post('/study/generate-quiz/' + id, payload);
   return response.data;
 };

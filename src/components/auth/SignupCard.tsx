@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import { Eye, EyeOff, Lock, Mail, User, Loader2, BrainCircuit } from 'lucide-react';
+import { buttonScaleVariants } from '../../utils/animations';
 
 interface SignupCardProps {
   onToggleForm: () => void;
@@ -45,7 +46,7 @@ const SignupCard: React.FC<SignupCardProps> = ({ onToggleForm, onSuccess }) => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.3 }}
-      className="w-full max-w-md bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden"
+      className="w-full max-w-md bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden"
     >
       <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-purple-600 via-pink-500 to-blue-600" />
       
@@ -57,15 +58,19 @@ const SignupCard: React.FC<SignupCardProps> = ({ onToggleForm, onSuccess }) => {
         <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Get started with AI Quiz Generator</p>
       </div>
 
-      {error && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          className="mb-6 p-4 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-sm rounded-xl"
-        >
-          {error}
-        </motion.div>
-      )}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, height: 0, y: -10 }}
+            animate={{ opacity: 1, height: 'auto', y: 0 }}
+            exit={{ opacity: 0, height: 0, y: -10 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="mb-6 p-4 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-sm rounded-xl overflow-hidden"
+          >
+            {error}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div>
@@ -130,10 +135,13 @@ const SignupCard: React.FC<SignupCardProps> = ({ onToggleForm, onSuccess }) => {
           <p className="text-[10px] text-zinc-400 mt-1">Must be at least 6 characters</p>
         </div>
 
-        <button
+        <motion.button
           type="submit"
           disabled={loading}
-          className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white rounded-xl font-bold transition-all shadow-lg hover:shadow-purple-500/20 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
+          variants={buttonScaleVariants as any}
+          whileHover="hover"
+          whileTap="tap"
+          className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white rounded-xl font-bold transition-all shadow-lg hover:shadow-purple-500/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2 cursor-pointer"
         >
           {loading ? (
             <>
@@ -142,7 +150,7 @@ const SignupCard: React.FC<SignupCardProps> = ({ onToggleForm, onSuccess }) => {
           ) : (
             'Sign Up'
           )}
-        </button>
+        </motion.button>
       </form>
 
       <div className="mt-8 text-center text-sm">

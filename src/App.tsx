@@ -21,15 +21,18 @@ import ReportSection from './components/dashboard/ReportSection';
 import StudyHub from './components/dashboard/StudyHub';
 import SettingsPage from './components/dashboard/SettingsPage';
 import { motion, AnimatePresence } from 'framer-motion';
+import type { Variants } from 'framer-motion';
+import { pageVariants } from './utils/animations';
+import type { Question } from './data/mockQuiz';
 
 // Page Transition Wrapper
 const PageTransition = ({ children }: { children: React.ReactNode }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -15 }}
-      transition={{ duration: 0.25, ease: 'easeInOut' }}
+      variants={pageVariants as unknown as Variants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
       className="w-full flex flex-col flex-1"
     >
       {children}
@@ -64,13 +67,35 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
+interface QuizData {
+  _id: string;
+  subject: string;
+  timer?: number;
+  questions: Question[];
+}
+
 function AppContent() {
   const { user, loading, updateUserStats } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [quizData, setQuizData] = useState<any>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [quizData, setQuizData] = useState<QuizData | null>(null);
 
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Auto-collapse sidebar on tablet screens (< 1024px) and open on desktop (>= 1024px)
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1024) {
+        setIsSidebarOpen(false);
+      } else {
+        setIsSidebarOpen(true);
+      }
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Auto-redirect to dashboard if user is authenticated and lands on '/'
   useEffect(() => {
@@ -95,8 +120,8 @@ function AppContent() {
     activeTab = 'settings';
   }
 
-  const handleStartQuiz = (data: any) => {
-    setQuizData(data);
+  const handleStartQuiz = (data: Record<string, unknown>) => {
+    setQuizData(data as unknown as QuizData);
     navigate('/quiz');
   };
 
@@ -141,12 +166,21 @@ function AppContent() {
       <Sidebar 
         isOpen={isSidebarOpen} 
         setIsOpen={setIsSidebarOpen} 
+        isMobileMenuOpen={isMobileMenuOpen}
+        setIsMobileMenuOpen={setIsMobileMenuOpen}
         activeTab={activeTab}
         onChangeTab={handleSidebarTabChange}
       />
       
-      <div className={`transition-all duration-300 flex-1 flex flex-col ${isSidebarOpen ? 'ml-0 md:ml-[260px]' : 'ml-0 md:ml-[80px]'}`}>
-        <Navbar onNavigate={handleNavbarNavigation} />
+      <div className={`transition-all duration-300 flex-1 flex flex-col min-w-0 w-full ${
+        isSidebarOpen 
+          ? 'md:ml-[260px] md:w-[calc(100%-260px)]' 
+          : 'md:ml-[80px] md:w-[calc(100%-80px)]'
+      }`}>
+        <Navbar 
+          onNavigate={handleNavbarNavigation} 
+          onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+        />
 
         {/* Temporary banner alert for Guest users generating quizzes */}
         {!user && location.pathname === '/' && (

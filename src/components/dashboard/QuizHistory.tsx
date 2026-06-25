@@ -4,6 +4,14 @@ import { getHistoryData } from '../../api';
 import type { QuizHistoryItem } from '../../api';
 import { Clock, Target, Calendar, ChevronDown, ChevronUp, Brain, Award, CheckCircle2, XCircle } from 'lucide-react';
 
+interface HistoryQuestion {
+  id: string;
+  text: string;
+  correctOptionId: string;
+  options: { id: string; text: string }[];
+  explanation?: string;
+}
+
 const QuizHistory: React.FC = () => {
   const [history, setHistory] = useState<QuizHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -15,7 +23,7 @@ const QuizHistory: React.FC = () => {
       try {
         const data = await getHistoryData();
         setHistory(data);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error(err);
         setError('Failed to fetch quiz history.');
       } finally {
@@ -160,7 +168,8 @@ const QuizHistory: React.FC = () => {
                         <div>
                           <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-4">Question Breakdown ({item.totalQuestions})</h4>
                           <div className="flex flex-col gap-4">
-                            {(item.questions || []).map((q, idx) => {
+                            {(item.questions || []).map((untypedQ, idx) => {
+                              const q = untypedQ as unknown as HistoryQuestion;
                               const userAnswerId = item.answers ? item.answers[q.id] : undefined;
                               const isCorrect = userAnswerId === q.correctOptionId;
                               
@@ -183,7 +192,7 @@ const QuizHistory: React.FC = () => {
                                       </p>
                                       
                                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
-                                        {q.options.map((opt: any) => {
+                                        {q.options.map((opt: { id: string; text: string }) => {
                                           const isSelected = userAnswerId === opt.id;
                                           const isCorrectOpt = q.correctOptionId === opt.id;
 

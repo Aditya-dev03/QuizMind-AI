@@ -34,6 +34,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     root.classList.remove('light', 'dark');
     root.classList.add(actualTheme);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setResolvedTheme(actualTheme);
     localStorage.setItem('theme', theme);
   }, [theme]);
@@ -75,6 +76,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (context === undefined) {

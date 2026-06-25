@@ -27,8 +27,8 @@ const ForgotPasswordCard: React.FC<ForgotPasswordCardProps> = ({ onBackToLogin }
       const response = await forgotPassword(email);
       setSuccess(response.message);
       setEmail('');
-    } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to send reset email. Please try again.');
+    } catch (err: unknown) {
+      setError((err as any)?.response?.data?.message || 'Failed to send reset email. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -40,7 +40,7 @@ const ForgotPasswordCard: React.FC<ForgotPasswordCardProps> = ({ onBackToLogin }
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.3 }}
-      className="w-full max-w-md bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden"
+      className="w-full max-w-md bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden"
     >
       <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-purple-600 via-pink-500 to-blue-600" />
       

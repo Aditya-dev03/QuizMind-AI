@@ -64,7 +64,7 @@ const QuizSidebar: React.FC<QuizSidebarProps> = ({
       {/* Scrollable grid */}
       <div
         ref={gridRef}
-        className={`grid grid-cols-5 gap-2 mb-4 overflow-y-auto flex-1 pr-1 scrollbar-thin ${isLargeQuiz ? 'max-h-64' : ''}`}
+        className={`grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 mb-4 overflow-y-auto flex-1 pr-1 scrollbar-thin ${isLargeQuiz ? 'max-h-64' : ''}`}
       >
         {questions.map((q, idx) => {
           const isAnswered = !!answers[q.id];

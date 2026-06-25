@@ -86,7 +86,7 @@ const ResultDashboard: React.FC<ResultDashboardProps> = ({ questions, timeSpentS
         </div>
 
         {/* Stats grid */}
-        <div className="md:col-span-2 grid grid-cols-2 gap-4">
+        <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-white dark:bg-[#111] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 shadow-xl flex flex-col justify-center">
             <Target className="text-purple-500 mb-4" size={32} />
             <h4 className="text-sm text-zinc-500 dark:text-zinc-400 font-medium mb-1">Accuracy</h4>

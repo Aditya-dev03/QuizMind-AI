@@ -1,7 +1,10 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import ReportPreviewSection from '../ReportPreviewSection';
 
 const ReportSection: React.FC = () => {
+  const navigate = useNavigate();
+
   return (
     <div className="w-full max-w-4xl mx-auto px-4 md:px-6 py-8 md:py-12">
       <div className="flex flex-col gap-2 mb-8">
@@ -14,7 +17,7 @@ const ReportSection: React.FC = () => {
       </div>
       
       <div className="w-full">
-        <ReportPreviewSection />
+        <ReportPreviewSection onNavigateToGenerate={() => navigate('/generate')} />
       </div>
     </div>
   );
